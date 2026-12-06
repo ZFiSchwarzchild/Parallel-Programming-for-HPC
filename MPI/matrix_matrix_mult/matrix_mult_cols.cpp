@@ -103,7 +103,6 @@ int main(int argc, char* argv[]){
 
     // ---------- 分发 B（允许 rank 0 给自己发） ----------
     {
-        MPI_Status status;
         MPI_Request* reqs = new MPI_Request[numP + 1];
         int nreqs= 0;
         
