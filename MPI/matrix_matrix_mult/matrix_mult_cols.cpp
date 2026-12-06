@@ -46,7 +46,7 @@ int main(int argc, char* argv[]){
 
     std::string inputFileA = argv[1]; 
     std::string inputFileB = argv[2];
-    std::string outputFileC = argv[3]
+    std::string outputFileC = argv[3];
     int m = atoi(argv[4]);
     int k = atoi(argv[5]);
     int n = atoi(argv[6]);
@@ -92,7 +92,7 @@ int main(int argc, char* argv[]){
     MPI_Bcast(A,m*k,MPI_FLOAT,0,MPI_COMM_WORLD);
 
     MPI_Status status;
-    MPI_Rquest req;
+    MPI_Request req;
 
     // Scatter the input matrix B
     if(!myId){
@@ -101,7 +101,7 @@ int main(int argc, char* argv[]){
         }
     }
 
-    MPI_Recv(myB,k*blockCols,1,MPI_FLOAT,0,0,MPI_COMM_WORLD,&status);
+    MPI_Recv(myB,k*blockCols,MPI_FLOAT,0,0,MPI_COMM_WORLD,&status);
 
     // The multipication of the submatrices
     for(int i = 0; i < m; i++){
@@ -115,10 +115,12 @@ int main(int argc, char* argv[]){
 
     // Only process 0 writes
     // Gather the final matrix to the memory of process 0
-    MPI_Isend(myC,1,colTypeC,0,0,MPI_COMM_WORLD,&req);
+    // MPI_Isend(myC,1,colTypeC,0,0,MPI_COMM_WORLD,&req);
+    MPI_Isend(myC, m*blockCols, MPI_FLOAT, 0, 0, MPI_COMM_WORLD, &req);
+
     if(!myId){
         for(int i = numP-1; i >=0; i--){
-            MPI_Recv(&C[i*blockCols],1,colType,i,0,&status);
+            MPI_Recv(&C[i*blockCols],1,colTypeC,i,0,MPI_COMM_WORLD,&status);
         }
     }
 
