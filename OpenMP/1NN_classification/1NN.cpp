@@ -2,6 +2,7 @@
 #include <limits>       // std::numeric_limits
 #include <cstdint>
 #include <vector>
+#include <iomanip>      // std::fixed  std::setprecison
 #include <omp.h>
 
 #include "../../include/hpc_helpers.hpp"
@@ -17,7 +18,7 @@ void all_vs_all(value_t* test,
                 index_t num_train,
                 index_t num_features,
                 bool parallel){
-    #pragma omp parallel for collapse(2) if(parallel)
+    #pragma omp parallel for collapse(2) num_threads(16) if(parallel)
     for(index_t i = 0; i < num_test; i++){
         for(index_t j = 0; j < num_train; j++){
             value_t accum = value_t(0);
@@ -46,7 +47,7 @@ value_t accuracy(label_t* label_test,
                  bool parallel){
     index_t counter = index_t(0);       //正确分类计数，初始为 0。
 
-    #pragma omp parallel for reduction(+:counter) num_threads(12) if(parallel)
+    #pragma omp parallel for reduction(+:counter) num_threads(16) if(parallel)
     for(index_t i = 0; i < num_test; i++){
         // the initial distance is float::max
         // the initial index j_start is some dummy value
@@ -126,6 +127,7 @@ int main(int argc, char* argv[]){
                         parallel);
     TIMERSTOP(classify)
 
-    std::cout << "test accuracy: " << acc << std::endl;
+    std::cout << "test accuracy: " << std::fixed << std::setprecision(4)
+                << acc << std::endl;
     return 0;
 }
