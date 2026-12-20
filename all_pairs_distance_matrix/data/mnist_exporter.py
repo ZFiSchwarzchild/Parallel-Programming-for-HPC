@@ -30,7 +30,7 @@ import tensorflow as tf
 # 为了保证 C++ 代码计算距离时数值正确，这里必须手动除以 255.0
 # ⚠️ 极其重要：数据归一化
 # tf.keras 加载的图片是 0-255 的 uint8 类型，而原代码 input_data 会自动归一化为 0-1
-# 你的 C++ 代码期望的是 float32 类型，所以这里必须手动除以 255.0
+# C++ 代码期望的是 float32 类型，所以这里必须手动除以 255.0
 # 归一化 (0-1) 并转为 float32
 train_images = train_images.astype('float32') / 255.0
 test_images = test_images.astype('float32') / 255.0
