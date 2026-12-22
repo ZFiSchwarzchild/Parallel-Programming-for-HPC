@@ -15,6 +15,9 @@
 // 把 all_vs_all 和 accuracy 融合成一个函数，不分配 delta，边算距离边找最近邻。
 // 其余结构、OpenMP 开关、计时、数据加载都保持原样。
 
+// #define MODE static
+#define MODE dynamic
+
 template <typename label_t,
           typename value_t,
           typename index_t>
@@ -29,7 +32,7 @@ value_t accuracy_fused (label_t* label_test,
                         bool parallel){
     index_t counter = index_t(0);
 
-    #pragma omp parallel for reduction(+ : counter) if(parallel)
+    #pragma omp parallel for schedule(MODE) reduction(+ : counter) if(parallel)
     for(index_t i = 0; i < num_test; i++){
         value_t bsf = std::numeric_limits<value_t>::max();
         index_t jst = std::numeric_limits<index_t>::max();

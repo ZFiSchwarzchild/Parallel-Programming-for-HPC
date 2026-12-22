@@ -8,6 +8,8 @@
 #include "../../include/hpc_helpers.hpp"
 #include "../../include/binary_IO.hpp"
 
+#define MODE dynamic
+
 template<typename value_t,
          typename index_t>
     // all_vs_all：计算每个测试样本与每个训练样本之间的 L2 距离平方，存入 delta。
@@ -18,7 +20,7 @@ void all_vs_all(value_t* test,
                 index_t num_train,
                 index_t num_features,
                 bool parallel){
-    #pragma omp parallel for collapse(2) num_threads(16) if(parallel)
+    #pragma omp parallel for schedule(MODE) num_threads(16) if(parallel)  // collapse(2) 
     for(index_t i = 0; i < num_test; i++){
         for(index_t j = 0; j < num_train; j++){
             value_t accum = value_t(0);
