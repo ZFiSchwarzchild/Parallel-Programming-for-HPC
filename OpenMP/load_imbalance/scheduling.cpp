@@ -33,7 +33,7 @@ void inner_product_uptri(value_t* data,
                     index_t num_entries,
                     index_t num_featrues,
                     bool parallel) {
-    #pragma omp parallel for schedule(static) if(parallel)
+    #pragma omp parallel for schedule(dynamic) if(parallel)
     for(index_t i = 0; i < num_entries; i++){
         // 对角线： dot(x_i,x_i)
         value_t diag = value_t(0);
